@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="description" content="Domino Puntos PRO: marcador web para llevar puntos de dominó, jugadores, meta, historial y suma por foto." />
+  <title>Dominó Puntos PRO</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">◆</div>
+        <div>
+          <h1>Dominó Puntos PRO</h1>
+          <p>Marcador inteligente para partidas familiares y torneos.</p>
+        </div>
+      </div>
+      <button id="btnInstalar" class="btn btn-ghost hidden" type="button">Instalar app</button>
+    </header>
+
+    <main>
+      <section id="pantallaSetup" class="panel hero-panel">
+        <div class="hero-content">
+          <span class="badge">Configuración inicial</span>
+          <h2>Crear nueva partida</h2>
+          <p class="muted">Selecciona cuántos jugadores participarán, escribe sus nombres y define la meta de puntos.</p>
+        </div>
+
+        <form id="formSetup" class="setup-grid" autocomplete="off">
+          <div class="field">
+            <label for="numJugadores">Número de jugadores</label>
+            <select id="numJugadores" required>
+              <option value="2">2 jugadores</option>
+              <option value="3">3 jugadores</option>
+              <option value="4" selected>4 jugadores</option>
+              <option value="5">5 jugadores</option>
+              <option value="6">6 jugadores</option>
+              <option value="7">7 jugadores</option>
+              <option value="8">8 jugadores</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="metaPuntos">Meta de puntos</label>
+            <input id="metaPuntos" type="number" min="1" step="1" value="100" required />
+          </div>
+
+          <div class="field full">
+            <label>Nombres de jugadores</label>
+            <div id="contenedorJugadores" class="players-form"></div>
+          </div>
+
+          <div class="field full">
+            <label for="notaPartida">Nota de partida <span class="optional">opcional</span></label>
+            <input id="notaPartida" type="text" placeholder="Ej. Domingo familiar, torneo rápido, mesa 1..." maxlength="80" />
+          </div>
+
+          <div class="actions full">
+            <button class="btn btn-primary" type="submit">Iniciar partida</button>
+            <button id="btnCargarDemo" class="btn btn-secondary" type="button">Cargar demo</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="pantallaPartida" class="hidden">
+        <div class="game-layout">
+          <section class="panel score-panel">
+            <div class="section-title">
+              <div>
+                <span class="badge">Marcador</span>
+                <h2 id="tituloPartida">Partida activa</h2>
+                <p id="subtituloPartida" class="muted"></p>
+              </div>
+              <div class="pill" id="estadoMeta">Meta: 100</div>
+            </div>
+
+            <div id="tablaPuntos" class="score-grid" aria-live="polite"></div>
+
+            <div class="quick-stats">
+              <div class="stat-card">
+                <span>Líder actual</span>
+                <strong id="statLider">-</strong>
+              </div>
+              <div class="stat-card">
+                <span>Rondas</span>
+                <strong id="statRondas">0</strong>
+              </div>
+              <div class="stat-card">
+                <span>Mayor suma</span>
+                <strong id="statMayor">0</strong>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel round-panel">
+            <div class="section-title compact">
+              <div>
+                <span class="badge">Nuevo juego</span>
+                <h2>Registrar puntos</h2>
+              </div>
+            </div>
+
+            <form id="formRonda" autocomplete="off">
+              <div class="field">
+                <label for="ganadorRonda">Ganador del juego</label>
+                <select id="ganadorRonda" required></select>
+              </div>
+
+              <div class="field">
+                <label for="puntosRonda">Puntos que suma el ganador</label>
+                <input id="puntosRonda" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej. 28" required />
+              </div>
+
+              <div class="field">
+                <label for="detalleRonda">Detalle <span class="optional">opcional</span></label>
+                <input id="detalleRonda" type="text" maxlength="80" placeholder="Ej. Cerró con mula, pasó la mano..." />
+              </div>
+
+              <button class="btn btn-primary full-width" type="submit">Sumar puntos</button>
+            </form>
+
+            <div id="mensajeGanador" class="winner-box hidden" role="status"></div>
+          </aside>
+        </div>
+
+        <section class="panel tools-panel">
+          <div class="section-title">
+            <div>
+              <span class="badge">Foto / asistencia</span>
+              <h2>Sumar puntos desde una foto</h2>
+              <p class="muted">Función experimental: toma una foto clara de las fichas, analiza los puntos visibles y permite corregir antes de sumar.</p>
+            </div>
+          </div>
+
+          <div class="photo-grid">
+            <div class="photo-box">
+              <label for="fotoDomino" class="upload-area">
+                <span class="camera-icon">📷</span>
+                <strong>Tomar o cargar foto</strong>
+                <small>Recomendación: luz directa, fichas centradas y fondo limpio.</small>
+              </label>
+              <input id="fotoDomino" class="sr-only" type="file" accept="image/*" capture="environment" />
+              <canvas id="canvasFoto" class="photo-canvas hidden"></canvas>
+            </div>
+
+            <div class="photo-controls">
+              <div class="field">
+                <label for="sensibilidadFoto">Sensibilidad de detección</label>
+                <input id="sensibilidadFoto" type="range" min="20" max="80" value="45" />
+                <small class="muted">Sube si detecta letras o fondo; baja si no detecta puntos.</small>
+              </div>
+
+              <button id="btnDetectarFoto" class="btn btn-secondary" type="button" disabled>Detectar puntos de la foto</button>
+
+              <div class="detected-box">
+                <span>Puntos detectados</span>
+                <strong id="puntosDetectados">0</strong>
+              </div>
+
+              <div class="field">
+                <label for="correccionFoto">Corrección manual</label>
+                <input id="correccionFoto" type="number" min="0" step="1" inputmode="numeric" value="0" />
+              </div>
+
+              <div class="actions stacked">
+                <button id="btnUsarFoto" class="btn btn-primary" type="button" disabled>Usar suma en el juego</button>
+                <button id="btnLimpiarFoto" class="btn btn-ghost" type="button">Limpiar foto</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="section-title">
+            <div>
+              <span class="badge">Historial</span>
+              <h2>Juegos registrados</h2>
+            </div>
+            <div class="actions wrap">
+              <button id="btnDeshacer" class="btn btn-secondary" type="button">Deshacer último</button>
+              <button id="btnExportarCSV" class="btn btn-secondary" type="button">Exportar CSV</button>
+              <button id="btnExportarJSON" class="btn btn-secondary" type="button">Respaldar JSON</button>
+              <label class="btn btn-secondary file-label" for="importarJSON">Importar JSON</label>
+              <input id="importarJSON" class="sr-only" type="file" accept="application/json" />
+              <button id="btnNuevaPartida" class="btn btn-danger" type="button">Nueva partida</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Ganador</th>
+                  <th>Puntos</th>
+                  <th>Detalle</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody id="historialBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalFinal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <div class="modal-card">
+      <button id="cerrarModal" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <span class="badge">Partida terminada</span>
+      <h2 id="modalTitulo">¡Tenemos ganador!</h2>
+      <p id="modalTexto"></p>
+      <div id="modalRecomendaciones" class="tips"></div>
+      <div class="actions">
+        <button id="btnContinuarPartida" class="btn btn-secondary" type="button">Continuar jugando</button>
+        <button id="btnFinalNueva" class="btn btn-primary" type="button">Crear nueva partida</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
