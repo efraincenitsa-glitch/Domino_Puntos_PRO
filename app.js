@@ -294,6 +294,50 @@ function rgbToHsv(r,g,b){
   return {h, s:max===0?0:d/max, v:max};
 }
 
+function verificarEntornoClaro(
+    data,
+    x,
+    y,
+    w,
+    h
+){
+
+    let suma = 0;
+    let total = 0;
+
+    const radio = 20;
+
+    for(let yy=y-radio; yy<=y+radio; yy++){
+
+        if(yy<0 || yy>=h){
+            continue;
+        }
+
+        for(let xx=x-radio; xx<=x+radio; xx++){
+
+            if(xx<0 || xx>=w){
+                continue;
+            }
+
+            const i=(yy*w+xx)*4;
+
+            const lum =
+                (
+                    0.2126*data.data[i] +
+                    0.7152*data.data[i+1] +
+                    0.0722*data.data[i+2]
+                ) / 255;
+
+            suma += lum;
+            total++;
+        }
+    }
+
+    const promedio = suma / total;
+
+    return promedio > 0.65;
+}
+
 function detectarPuntosEnFoto(){
   if(!imagenActual) return;
   const ctx = canvasFoto.getContext("2d", {willReadFrequently:true});
@@ -320,48 +364,170 @@ function detectarPuntosEnFoto(){
   // sensibilidad baja = más permisivo (acepta grises más claros, útil con fotos borrosas)
   const factorOscuridad = 0.78 - (sensibilidad/100) * 0.42; // sens 20 → ~0.69 · sens 80 → ~0.44
   const umbralOscuridad = lumPromedio * factorOscuridad;
-  const umbralSaturacion = 0.4;
+  const umbralSaturacion = 0.25;
 
-  const mask = new Uint8Array(w*h);
-  for(let y=0;y<h;y+=1){
-    for(let x=0;x<w;x+=1){
-      const i=(y*w+x)*4;
-      const r=data.data[i], g=data.data[i+1], b=data.data[i+2];
-      const lum = (0.2126*r + 0.7152*g + 0.0722*b) / 255;
-      const hsv = rgbToHsv(r,g,b);
-      const esOscuro = lum <= umbralOscuridad;
-      const esNeutro = hsv.s <= umbralSaturacion;
-      if(esOscuro && esNeutro) mask[y*w+x]=1;
-    }
-  }
-  const visitado = new Uint8Array(w*h);
-  const componentes = [];
-  const qx = [], qy = [];
-  for(let y=0;y<h;y+=2){
-    for(let x=0;x<w;x+=2){
-      const idx=y*w+x;
-      if(!mask[idx] || visitado[idx]) continue;
-      let minX=x,maxX=x,minY=y,maxY=y,area=0;
-      qx.length=0;qy.length=0;qx.push(x);qy.push(y);visitado[idx]=1;
-      while(qx.length){
-        const cx=qx.pop(), cy=qy.pop(); area++;
-        if(cx<minX)minX=cx;if(cx>maxX)maxX=cx;if(cy<minY)minY=cy;if(cy>maxY)maxY=cy;
-        const vecinos=[[cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]];
-        for(const [nx,ny] of vecinos){
-          if(nx<0||ny<0||nx>=w||ny>=h) continue;
-          const ni=ny*w+nx;
-          if(mask[ni] && !visitado[ni]){visitado[ni]=1;qx.push(nx);qy.push(ny)}
+const mask = new Uint8Array(w*h);
+
+for(let y=0; y<h; y++){
+    for(let x=0; x<w; x++){
+
+        const i=(y*w+x)*4;
+
+        const r=data.data[i];
+        const g=data.data[i+1];
+        const b=data.data[i+2];
+
+        const lum =
+            (0.2126*r + 0.7152*g + 0.0722*b) / 255;
+
+        const hsv = rgbToHsv(r,g,b);
+
+        const esOscuro = lum <= umbralOscuridad;
+        const esNeutro = hsv.s <= umbralSaturacion;
+
+        const alrededorClaro =
+            verificarEntornoClaro(
+                data,
+                x,
+                y,
+                w,
+                h
+            );
+
+        if(
+            esOscuro &&
+            esNeutro &&
+            alrededorClaro
+        ){
+            mask[y*w+x] = 1;
         }
-      }
-      const bw=maxX-minX+1, bh=maxY-minY+1;
-      const ratio = bw / bh;
-      const areaMin = Math.max(10, (w*h)*0.000015);
-      const areaMax = (w*h)*0.006;
-      if(area>=areaMin && area<=areaMax && ratio>.45 && ratio<2.2 && bw>3 && bh>3){
-        componentes.push({minX,maxX,minY,maxY,area,bw,bh,cx:(minX+maxX)/2,cy:(minY+maxY)/2});
-      }
     }
-  }
+}
+
+const visitado = new Uint8Array(w*h);
+const componentes = [];
+const qx = [];
+const qy = [];
+
+for(let y=0; y<h; y+=2){
+
+    for(let x=0; x<w; x+=2){
+
+        const idx = y*w+x;
+
+        if(!mask[idx] || visitado[idx]){
+            continue;
+        }
+
+        let minX=x;
+        let maxX=x;
+        let minY=y;
+        let maxY=y;
+        let area=0;
+
+        qx.length=0;
+        qy.length=0;
+
+        qx.push(x);
+        qy.push(y);
+
+        visitado[idx]=1;
+
+        while(qx.length){
+
+            const cx=qx.pop();
+            const cy=qy.pop();
+
+            area++;
+
+            if(cx<minX) minX=cx;
+            if(cx>maxX) maxX=cx;
+
+            if(cy<minY) minY=cy;
+            if(cy>maxY) maxY=cy;
+
+            const vecinos=[
+                [cx+1,cy],
+                [cx-1,cy],
+                [cx,cy+1],
+                [cx,cy-1]
+            ];
+
+            for(const [nx,ny] of vecinos){
+
+                if(
+                    nx<0 ||
+                    ny<0 ||
+                    nx>=w ||
+                    ny>=h
+                ){
+                    continue;
+                }
+
+                const ni=ny*w+nx;
+
+                if(
+                    mask[ni] &&
+                    !visitado[ni]
+                ){
+                    visitado[ni]=1;
+                    qx.push(nx);
+                    qy.push(ny);
+                }
+            }
+        }
+
+        const bw=maxX-minX+1;
+        const bh=maxY-minY+1;
+
+        const ratio = bw / bh;
+
+        const areaMin =
+            Math.max(
+                20,
+                (w*h)*0.00003
+            );
+
+        const areaMax =
+            (w*h)*0.002;
+
+        const circularidad =
+            Math.abs(bw-bh);
+
+        if(
+            area >= areaMin &&
+            area <= areaMax &&
+            ratio > 0.75 &&
+            ratio < 1.35 &&
+            circularidad < 12 &&
+            bw > 6 &&
+            bh > 6
+        ){
+
+
+          const densidad = area / (bw * bh);
+
+            if(densidad < 0.45){
+           continue;
+          }
+
+
+            componentes.push({
+                minX,
+                maxX,
+                minY,
+                maxY,
+                area,
+                bw,
+                bh,
+                cx:(minX+maxX)/2,
+                cy:(minY+maxY)/2
+            });
+
+        }
+    }
+}
+
   const filtrados = fusionarComponentesCercanos(componentes, Math.max(10, Math.min(w,h)*0.018));
   dibujarDeteccion(filtrados);
   puntosDetectados.textContent = filtrados.length;
