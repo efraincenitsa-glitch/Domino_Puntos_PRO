@@ -300,17 +300,38 @@ function detectarPuntosEnFoto(){
   const w = canvasFoto.width, h = canvasFoto.height;
   const data = ctx.getImageData(0,0,w,h);
   const sensibilidad = Number($("sensibilidadFoto").value);
-  const minSat = sensibilidad / 100;
+
+  // Paso 1: luminancia promedio de la foto, para adaptarnos a la iluminación real
+  // (una foto bien iluminada y una en sombra no deben usar el mismo umbral fijo).
+  let sumaLum = 0, muestras = 0;
+  for(let y=0;y<h;y+=3){
+    for(let x=0;x<w;x+=3){
+      const i=(y*w+x)*4;
+      sumaLum += (0.2126*data.data[i] + 0.7152*data.data[i+1] + 0.0722*data.data[i+2]) / 255;
+      muestras++;
+    }
+  }
+  const lumPromedio = muestras ? sumaLum/muestras : 0.5;
+
+  // Los puntos de un dominó son negros: MUY oscuros y MUY poco saturados (neutros).
+  // Antes se filtraba por saturación alta, lo cual excluía el negro por definición
+  // (el negro casi no tiene saturación) y por eso nunca se contaban puntos reales.
+  // sensibilidad alta = más estricto (solo tonos bien por debajo del promedio de la foto)
+  // sensibilidad baja = más permisivo (acepta grises más claros, útil con fotos borrosas)
+  const factorOscuridad = 0.78 - (sensibilidad/100) * 0.42; // sens 20 → ~0.69 · sens 80 → ~0.44
+  const umbralOscuridad = lumPromedio * factorOscuridad;
+  const umbralSaturacion = 0.4;
+
   const mask = new Uint8Array(w*h);
   for(let y=0;y<h;y+=1){
     for(let x=0;x<w;x+=1){
       const i=(y*w+x)*4;
       const r=data.data[i], g=data.data[i+1], b=data.data[i+2];
+      const lum = (0.2126*r + 0.7152*g + 0.0722*b) / 255;
       const hsv = rgbToHsv(r,g,b);
-      const esPuntoColor = hsv.s >= minSat && hsv.v > .22;
-      const noEsAzulFondo = !(hsv.h > 185 && hsv.h < 235 && hsv.s > .35 && hsv.v > .30);
-      const noEsMadera = !(hsv.h > 5 && hsv.h < 45 && hsv.s > .28 && hsv.v > .25 && r > g && g > b);
-      if(esPuntoColor && noEsAzulFondo && noEsMadera) mask[y*w+x]=1;
+      const esOscuro = lum <= umbralOscuridad;
+      const esNeutro = hsv.s <= umbralSaturacion;
+      if(esOscuro && esNeutro) mask[y*w+x]=1;
     }
   }
   const visitado = new Uint8Array(w*h);
