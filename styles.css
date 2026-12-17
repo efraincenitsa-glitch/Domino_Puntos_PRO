@@ -1,13 +1,13 @@
 :root{
-  --bg:#0b1220;
-  --bg2:#111c32;
+  --bg:#061a16;
+  --bg2:#10392d;
   --panel:rgba(255,255,255,.08);
   --panel2:rgba(255,255,255,.12);
   --border:rgba(255,255,255,.16);
   --text:#f8fafc;
   --muted:#a8b3c7;
-  --primary:#38bdf8;
-  --primary2:#22c55e;
+  --primary:#f3d18a;
+  --primary2:#4ad9a0;
   --danger:#fb7185;
   --warning:#facc15;
   --shadow:0 20px 55px rgba(0,0,0,.35);
@@ -106,3 +106,29 @@ h2{font-size:clamp(1.25rem,2.4vw,1.8rem);letter-spacing:-.035em;margin-top:6px}
 .modal{position:fixed;inset:0;background:rgba(2,6,23,.78);display:grid;place-items:center;padding:20px;z-index:50}.modal-card{position:relative;width:min(560px,100%);padding:26px;border-radius:28px;background:linear-gradient(180deg,#13213a,#08111f);border:1px solid var(--border);box-shadow:var(--shadow)}
 .modal-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.08);color:var(--text);font-size:28px;line-height:1}.tips{display:grid;gap:10px;margin:16px 0}.tip{padding:12px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid var(--border);color:#dbeafe}
 @media(max-width:880px){.topbar,.section-title{align-items:stretch;flex-direction:column}.game-layout,.photo-grid,.setup-grid{grid-template-columns:1fr}.players-form,.score-grid,.quick-stats{grid-template-columns:1fr}.app-shell{width:min(100% - 18px,1180px);padding-top:12px}.hero-panel,.score-panel,.round-panel,.tools-panel,.history-panel{padding:18px}}
+
+/* Dominó Puntos PRO 2.0: mesa premium, accesibilidad y estadísticas */
+.brand-icon{background:linear-gradient(135deg,#fff4d8,#e2bb70);color:#123d31;box-shadow:0 12px 35px #0007;font-size:38px}
+.brand em{font-style:normal;color:#f3d18a}
+.panel{border-color:rgba(243,209,138,.22);background:linear-gradient(160deg,rgba(24,68,54,.93),rgba(5,28,25,.94))}
+.badge{color:#f9dc9d;background:rgba(243,209,138,.09);border-color:rgba(243,209,138,.32)}
+.btn-primary{background:linear-gradient(125deg,#ffe3a1,#d8ad57);color:#18352a;box-shadow:0 7px 20px #0004}
+.pill{color:#ffe5a6;background:#f0c76b20;border-color:#e7c26b70}
+.player-card{background:linear-gradient(155deg,#123d32,#09241f);border-color:#e8d2a035}
+.player-card.winner{border-color:#ffda75;box-shadow:0 0 0 2px #ffd97033,0 10px 35px #0004}
+.player-score{color:#ffe0a0;font-variant-numeric:tabular-nums}
+.player-score small{font-size:.9rem;font-weight:700;letter-spacing:0;color:#a7bdb1}
+.bar{background:linear-gradient(90deg,#28b88a,#f8d580)}
+.field input:focus-visible,.field select:focus-visible,.btn:focus-visible,.quick-points button:focus-visible{outline:3px solid #f8d580;outline-offset:2px}
+.quick-points{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.quick-points button{border:1px solid #e4d09a55;background:#f0d59c19;color:#ffe3aa;border-radius:12px;padding:10px 2px;font-weight:800}
+.insights{margin-top:24px;border-top:1px solid #ffffff22;padding-top:18px}
+.insights h3{font-size:1rem;margin:0 0 14px;color:#f5d58d}
+.insight-grid{display:grid;gap:12px}
+.insight-label{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;margin-bottom:6px}
+.insight-label span{color:#b6d0c5;text-align:right}
+.insight-track{height:9px;border-radius:20px;background:#ffffff1a;overflow:hidden}
+.insight-track div{height:100%;border-radius:20px;background:linear-gradient(90deg,#38c89b,#f5d58d)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f4d18a;color:#153d30;border-radius:14px;padding:12px 20px;box-shadow:0 12px 40px #0009;font-weight:900;z-index:70;max-width:calc(100% - 24px)}
+@media(max-width:600px){.insight-label{flex-direction:column;gap:2px}.insight-label span{text-align:left}.quick-points button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}

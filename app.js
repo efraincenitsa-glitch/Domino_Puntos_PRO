@@ -101,7 +101,9 @@ function registrarRonda(event){
   event.preventDefault();
   if(!partida) return;
   const jugador = partida.jugadores.find(j => j.id === ganadorRonda.value);
-  const puntos = Math.max(0, Number(puntosRonda.value || 0));
+  const valor = Number(puntosRonda.value);
+  if(!Number.isSafeInteger(valor) || valor < 0 || valor > 1000000){alert("Ingresa puntos enteros entre 0 y 1,000,000.");return}
+  const puntos = valor;
   if(!jugador){alert("Selecciona un ganador válido."); return}
   partida.rondas.push({
     id: crearId(),
@@ -115,7 +117,7 @@ function registrarRonda(event){
   puntosRonda.value = "";
   detalleRonda.value = "";
   revisarGanador(jugador);
-  guardar(); render();
+  guardar(); render(); mostrarToast(`+${puntos} para ${jugador.nombre}`);
 }
 
 function ordenarJugadores(){
@@ -166,6 +168,7 @@ function render(){
   renderSelectGanador();
   renderHistorial();
   renderStats();
+  renderInsights();
 }
 
 function renderMarcador(){
@@ -623,3 +626,49 @@ renderInputsJugadores();
 cargar();
 if(partida) recalcularPuntos();
 render();
+
+
+// PRO 2.0: estadísticas calculadas sin alterar la regla de puntuación.
+function renderInsights(){
+  const destino = $("insightsJugadores");
+  if(!partida || !destino) return;
+  const max = Math.max(1, ...partida.jugadores.map(j => j.puntos));
+  destino.innerHTML = `<h3>◆ Rendimiento de la mesa</h3><div class="insight-grid">` + partida.jugadores.map(j => {
+    const manos = partida.rondas.filter(r => r.jugadorId === j.id);
+    const mejor = manos.length ? Math.max(...manos.map(r => Number(r.puntos)||0)) : 0;
+    const promedio = manos.length ? (j.puntos / manos.length).toFixed(1) : "0";
+    const porcentaje = Math.max(0,Math.min(100,Math.round(j.puntos/max*100)));
+    return `<div class="insight-row"><div class="insight-label"><strong>${escapar(j.nombre)}</strong><span>${manos.length} manos · Mejor ${mejor} · Prom. ${promedio}</span></div><div class="insight-track"><div style="width:${porcentaje}%"></div></div></div>`;
+  }).join("") + `</div>`;
+}
+function mostrarToast(mensaje){
+  const el = $("toast"); if(!el) return;
+  el.textContent = mensaje; el.classList.remove("hidden");
+  clearTimeout(mostrarToast.timer);
+  mostrarToast.timer = setTimeout(() => el.classList.add("hidden"), 2500);
+}
+function editarUltima(){
+  if(!partida || !partida.rondas.length){alert("Todavía no hay manos registradas.");return}
+  const ultima = partida.rondas[partida.rondas.length - 1];
+  const entrada = prompt(`Editar puntos de la última mano (${ultima.jugador}). Valor actual: ${ultima.puntos}`, String(ultima.puntos));
+  if(entrada === null) return;
+  if(!/^\d+$/.test(entrada.trim()) || !Number.isSafeInteger(Number(entrada)) || Number(entrada)>1000000){alert("Escribe un número entero entre 0 y 1,000,000.");return}
+  if(!confirm(`¿Cambiar ${ultima.puntos} por ${Number(entrada)} puntos para ${ultima.jugador}?`)) return;
+  ultima.puntos = Number(entrada);
+  ultima.editada = new Date().toISOString();
+  partida.terminada = false;
+  $("mensajeGanador").classList.add("hidden");
+  $("modalFinal").classList.add("hidden");
+  recalcularPuntos();
+  guardar(); render();
+  const lider = ordenarJugadores()[0];
+  if(lider && lider.puntos >= partida.meta) revisarGanador(lider);
+  guardar();
+  mostrarToast("Última mano corregida");
+}
+$("btnEditarUltima").addEventListener("click", editarUltima);
+document.querySelectorAll("[data-points]").forEach(b => b.addEventListener("click", () => {
+  const actual = Number(puntosRonda.value || 0);
+  puntosRonda.value = Math.min(1000000, Math.max(0,actual) + Number(b.dataset.points));
+  puntosRonda.focus();
+}));

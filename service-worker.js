@@ -1,4 +1,4 @@
-const CACHE_NAME = "domino-puntos-pro-v1";
+const CACHE_NAME = "domino-puntos-pro-v2-20261217";
 const APP_FILES = [
   "./",
   "./index.html",

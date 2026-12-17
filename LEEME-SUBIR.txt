@@ -1,0 +1,40 @@
+DOMINO PUNTOS PRO 2.0 - PAQUETE COMPLETO
+
+Regla principal conservada: SOLO se suman puntos al jugador ganador de cada mano.
+No se administran fichas, turnos ni parejas.
+
+INCLUYE:
+index.html, styles.css, app.js, service-worker.js, manifest.json,
+assets/icons/icon-192.png, assets/icons/icon-512.png
+
+MEJORAS:
+- Apariencia premium de mesa verde y detalles dorados, adaptable a celular.
+- Estadisticas por jugador: manos ganadas, mejor mano, promedio y comparativo visual.
+- Botones rapidos para introducir +10, +20, +25 o +50 puntos.
+- Correccion de la ultima mano, con confirmacion.
+- Notificacion breve al registrar puntos.
+- Validacion de puntos e importacion JSON mas estricta.
+- Se mantienen registro, meta, ranking, foto experimental, historial,
+  deshacer, exportar CSV/JSON, importacion y guardado local.
+- Iconos incluidos para instalacion PWA.
+
+INSTALACION SEGURA EN GITHUB:
+1. Antes de subir, descarga el ZIP del repositorio actual (Code > Download ZIP).
+2. Exporta un respaldo JSON de cualquier partida importante en la app actual.
+3. Prueba este paquete en una carpeta o rama de pruebas y en un servidor HTTPS.
+4. Sube el CONTENIDO del ZIP a la raiz del repositorio, conservando la ruta assets/icons/.
+5. Al reemplazar, comprueba que los archivos del repositorio que no se incluyen aqui
+   no se borren accidentalmente. No pulses opciones de eliminar archivos.
+6. Tras publicar, actualiza la pagina; si aparece la version vieja, cierra la PWA
+   y vuelve a abrirla, o revisa el cache del navegador.
+7. Prueba: crear partida, sumar, editar ultima, deshacer, exportar/importar,
+   llegar a meta, reiniciar y usar en telefono.
+
+DATOS Y LIMITACIONES:
+- Usa la misma clave de almacenamiento local de la version anterior:
+  domino-puntos-pro-v1. No borres datos del navegador.
+- Los datos son locales a cada navegador/dispositivo; no se sincronizan en GitHub.
+- La suma por foto sigue siendo experimental y requiere confirmacion manual.
+- El codigo se valido con node --check, pero la prueba funcional completa en
+  navegadores y dispositivos reales debe realizarse antes de actualizar produccion.
+- Visual in this file was generated with Microsoft Copilot.
